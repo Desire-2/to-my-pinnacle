@@ -1,0 +1,521 @@
+import './style.css';
+import { ICONS } from './icons.js';
+
+/* ============================================================
+   PERSONALIZE ME — edit everything in this block
+   ============================================================ */
+const CONTENT = {
+  herName: 'my Pinnacle',
+
+  welcome: {
+    eyebrow: "Girlfriend's Day",
+    title: 'For the girl who is the whole point of the climb.',
+    sub: "I made you something. There's a mountain to climb, a letter to read, and a gift hidden in it somewhere. Only one rule: whichever one you pick is the one you get.",
+    cta: 'Choose Your Gift',
+  },
+
+  giftIntro: {
+    eyebrow: 'Six sealed gifts',
+    title: 'Pick one. No peeking, no take-backs.',
+    sub: "Whatever's under the card you choose is what's coming your way. Choose with your heart, not your head.",
+  },
+
+  heroSub:
+    "Now that it's decided — we're doing the rest of this the only way that felt right: climbing. Scroll up through camp after camp. There's a summit waiting at the top, and it has your name on it.",
+
+  campI: {
+    marker: 'CAMP I — 1,400m',
+    title: 'Where it started',
+    body:
+      "I still remember the exact, ordinary moment I realized you weren't ordinary at all. Somewhere between then and now, you stopped being a person I was getting to know and became the person I plan my life around.",
+  },
+
+  campII: {
+    marker: 'CAMP II — 3,200m',
+    title: 'A few reasons, flipped',
+    cards: [
+      { front: '01', back: 'The way you laugh before the joke is even finished.' },
+      { front: '02', back: 'How you remember the small things I mention once.' },
+      { front: '03', back: 'You make hard days feel survivable, just by texting back.' },
+      { front: '04', back: "You're the calmest, most stubbornly kind person I know." },
+    ],
+  },
+
+  campIII: {
+    marker: 'CAMP III — 5,600m — STORM RIDGE',
+    title: 'A letter, for the exposed part of the climb',
+    letter: [
+      "There's a stretch on every mountain where the weather turns and you find out what you're actually made of. I've had a few of those this year, and you were there for every single one.",
+      "Not fixing things. Not disappearing either. Just — there. Steady. Somehow making the wind feel smaller.",
+      "I don't say it enough, so I'm saying it here, at altitude, where it counts: thank you for being the reason the hard parts feel climbable.",
+    ],
+    signoff: '— still climbing, still choosing you',
+  },
+
+  summit: {
+    buttonLabel: 'Plant the flag',
+    revealTitle: `You are ${'my Pinnacle'}.`,
+    revealBody:
+      "Not the destination — the whole reason the climb is worth doing. Happy Girlfriend's Day. Here's to every peak still ahead of us, and to doing them together, one ridiculous, wonderful step at a time.",
+    date: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
+  },
+};
+
+/* Six sealed gifts — edit labels, keep the six icon keys or swap for ones in icons.js */
+const GIFTS = [
+  { id: 'flask', label: 'A Travel Mug, Just For You', icon: ICONS.flask },
+  { id: 'shoes', label: 'A New Pair of Shoes', icon: ICONS.shoes },
+  { id: 'umbrella', label: 'An Umbrella', icon: ICONS.umbrella },
+  { id: 'necklace', label: 'A Necklace', icon: ICONS.necklace },
+  { id: 'outing', label: 'A Day Out, Just Us', icon: ICONS.outing },
+  { id: 'custom', label: 'Something Only You Would Pick', icon: ICONS.custom },
+];
+
+/* ============================================================
+   Markup
+   ============================================================ */
+const app = document.getElementById('app');
+
+app.innerHTML = `
+  <section class="screen active" id="screenWelcome">
+    <div class="night-bg" id="starsWelcome"></div>
+    <div class="screen-content">
+      <div class="eyebrow">${CONTENT.welcome.eyebrow}</div>
+      <h1 class="screen-title">${CONTENT.welcome.title}</h1>
+      <p class="screen-sub">${CONTENT.welcome.sub}</p>
+      <button class="primary-btn" id="toGiftBtn">${CONTENT.welcome.cta} &rarr;</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screenGift">
+    <div class="night-bg" id="starsGift"></div>
+    <div class="screen-content wide">
+      <div class="eyebrow">${CONTENT.giftIntro.eyebrow}</div>
+      <h1 class="screen-title small">${CONTENT.giftIntro.title}</h1>
+      <p class="screen-sub">${CONTENT.giftIntro.sub}</p>
+
+      <div class="gift-grid" id="giftGrid">
+        ${GIFTS.map(
+          (g, i) => `
+          <button class="gift-card" data-i="${i}" aria-label="Sealed gift ${i + 1}">
+            <span class="gift-card-inner">
+              <span class="gift-face gift-front">
+                <span class="wax-seal">?</span>
+              </span>
+              <span class="gift-face gift-back">
+                <span class="gift-icon">${g.icon}</span>
+                <span class="gift-label">${g.label}</span>
+              </span>
+            </span>
+          </button>`
+        ).join('')}
+      </div>
+
+      <div class="gift-result" id="giftResult">
+        <p id="giftResultText"></p>
+        <button class="primary-btn" id="toClimbBtn">Continue the Climb &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="climbRoot">
+    <div class="sky" id="sky"></div>
+    <canvas class="stars" id="stars"></canvas>
+
+    <div class="mountain-wrap" id="mountainWrap">
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none">
+        <defs>
+          <clipPath id="climbClip">
+            <rect id="climbRect" x="0" y="400" width="1000" height="0" />
+          </clipPath>
+        </defs>
+        <polygon points="0,400 0,260 180,90 340,220 520,40 680,190 840,120 1000,260 1000,400"
+          fill="rgba(247,245,239,0.08)" />
+        <polygon class="mountain-fill" clip-path="url(#climbClip)"
+          points="0,400 0,260 180,90 340,220 520,40 680,190 840,120 1000,260 1000,400" />
+      </svg>
+    </div>
+
+    <div class="altimeter">
+      <div class="altimeter-rail">
+        <div class="altimeter-dot" id="altDot"></div>
+        <div class="altimeter-label" id="altLabel">BASE CAMP</div>
+      </div>
+    </div>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Girlfriend's Day &middot; an ascent</div>
+        <h1>To <span class="name">${CONTENT.herName}</span>,<br />the climb starts here</h1>
+        <p class="sub">${CONTENT.heroSub}</p>
+        <div class="scroll-cue"><span class="arrow">&#8595;</span> scroll to begin the climb</div>
+      </section>
+
+      <section class="camp">
+        <div class="camp-marker">${CONTENT.campI.marker}</div>
+        <h2 class="camp-title">${CONTENT.campI.title}</h2>
+        <p class="camp-body">${CONTENT.campI.body}</p>
+      </section>
+
+      <section class="camp">
+        <div class="camp-marker">${CONTENT.campII.marker}</div>
+        <h2 class="camp-title">${CONTENT.campII.title}</h2>
+        <p class="camp-body" style="margin-bottom:0;">Tap each card.</p>
+        <div class="cards" id="cards">
+          ${CONTENT.campII.cards
+            .map(
+              (c, i) => `
+            <div class="card" data-i="${i}">
+              <div class="card-inner">
+                <div class="card-face card-front">${c.front}</div>
+                <div class="card-face card-back">${c.back}</div>
+              </div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </section>
+
+      <section class="camp">
+        <div class="camp-marker">${CONTENT.campIII.marker}</div>
+        <h2 class="camp-title">${CONTENT.campIII.title}</h2>
+        <div class="letter">
+          ${CONTENT.campIII.letter.map((p) => `<p>${p}</p>`).join('')}
+          <p class="signoff">${CONTENT.campIII.signoff}</p>
+        </div>
+      </section>
+
+      <section class="summit">
+        <div class="camp-marker">SUMMIT — 8,848m</div>
+        <h2 class="camp-title">You made it.</h2>
+        <p class="camp-body">One flag, one view, one very overdue message.</p>
+        <button class="flag-btn" id="flagBtn">${CONTENT.summit.buttonLabel}</button>
+        <div class="summit-reveal" id="summitReveal">
+          <h2>${CONTENT.summit.revealTitle}</h2>
+          <p>${CONTENT.summit.revealBody}</p>
+          <p class="summit-gift-line" id="summitGiftLine"></p>
+          <div class="summit-date">${CONTENT.summit.date}</div>
+        </div>
+      </section>
+    </main>
+  </div>
+`;
+
+/* ============================================================
+   Twinkling star fields for the welcome / gift screens
+   ============================================================ */
+function scatterStars(container) {
+  const count = 46;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'twinkle';
+    s.style.left = `${Math.random() * 100}%`;
+    s.style.top = `${Math.random() * 100}%`;
+    s.style.setProperty('--d', `${2 + Math.random() * 3}s`);
+    s.style.setProperty('--delay', `${Math.random() * 3}s`);
+    s.style.width = s.style.height = `${1 + Math.random() * 2}px`;
+    container.appendChild(s);
+  }
+}
+scatterStars(document.getElementById('starsWelcome'));
+scatterStars(document.getElementById('starsGift'));
+
+/* ============================================================
+   Screen navigation: welcome -> gift -> climb
+   ============================================================ */
+const screenWelcome = document.getElementById('screenWelcome');
+const screenGift = document.getElementById('screenGift');
+const climbRoot = document.getElementById('climbRoot');
+
+document.documentElement.classList.add('lock-scroll');
+
+function switchScreen(from, to) {
+  from.classList.remove('active');
+  setTimeout(() => {
+    from.style.display = 'none';
+    to.style.display = 'flex';
+    requestAnimationFrame(() => to.classList.add('active'));
+  }, 500);
+}
+
+document.getElementById('toGiftBtn').addEventListener('click', () => {
+  switchScreen(screenWelcome, screenGift);
+});
+
+document.getElementById('toClimbBtn').addEventListener('click', () => {
+  screenGift.classList.remove('active');
+  setTimeout(() => {
+    screenGift.style.display = 'none';
+    document.documentElement.classList.remove('lock-scroll');
+    climbRoot.style.display = 'block';
+    window.scrollTo(0, 0);
+    updateScroll();
+  }, 500);
+});
+
+/* ============================================================
+   Mystery gift selection — pick one, it's locked in
+   ============================================================ */
+let chosenGift = null;
+const giftGrid = document.getElementById('giftGrid');
+const giftResult = document.getElementById('giftResult');
+const giftResultText = document.getElementById('giftResultText');
+const summitGiftLine = document.getElementById('summitGiftLine');
+
+giftGrid.addEventListener('click', (e) => {
+  if (chosenGift) return; // one pick only
+  const btn = e.target.closest('.gift-card');
+  if (!btn) return;
+
+  const i = Number(btn.dataset.i);
+  chosenGift = GIFTS[i];
+  btn.classList.add('flipped', 'chosen');
+
+  document.querySelectorAll('.gift-card').forEach((c) => {
+    if (c !== btn) c.classList.add('locked');
+  });
+
+  spawnSparkles(btn);
+
+  giftResultText.innerHTML = `You picked <strong>${chosenGift.label}</strong>. Locked in — that one's yours. 🎁`;
+  summitGiftLine.textContent = `(And somewhere between base camp and here, ${chosenGift.label.toLowerCase()} is already on its way to you.)`;
+
+  setTimeout(() => giftResult.classList.add('shown'), 400);
+});
+
+function spawnSparkles(btn) {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.left = `${cx}px`;
+    s.style.top = `${cy}px`;
+    document.body.appendChild(s);
+    const angle = (Math.PI * 2 * i) / 14;
+    const dist = 60 + Math.random() * 50;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    const anim = s.animate(
+      [
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 },
+      ],
+      { duration: 700 + Math.random() * 300, easing: 'ease-out' }
+    );
+    anim.onfinish = () => s.remove();
+  }
+}
+
+/* ============================================================
+   Scroll-driven sky, mountain fill, altimeter (climb section)
+   ============================================================ */
+const sky = document.getElementById('sky');
+const climbRect = document.getElementById('climbRect');
+const altDot = document.getElementById('altDot');
+const altLabel = document.getElementById('altLabel');
+
+const skyStops = [
+  { pos: 0, color: [22, 27, 51] }, // night
+  { pos: 0.35, color: [66, 58, 107] }, // dusk
+  { pos: 0.7, color: [232, 93, 76] }, // coral
+  { pos: 1, color: [242, 184, 75] }, // gold
+];
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function skyColorAt(t) {
+  for (let i = 0; i < skyStops.length - 1; i++) {
+    const a = skyStops[i];
+    const b = skyStops[i + 1];
+    if (t >= a.pos && t <= b.pos) {
+      const localT = (t - a.pos) / (b.pos - a.pos || 1);
+      return a.color.map((c, idx) => Math.round(lerp(c, b.color[idx], localT)));
+    }
+  }
+  return skyStops[skyStops.length - 1].color;
+}
+
+const altStages = [
+  { t: 0, label: 'BASE CAMP' },
+  { t: 0.2, label: 'CAMP I — 1,400m' },
+  { t: 0.45, label: 'CAMP II — 3,200m' },
+  { t: 0.7, label: 'STORM RIDGE — 5,600m' },
+  { t: 0.95, label: 'SUMMIT — 8,848m' },
+];
+
+function altLabelAt(t) {
+  let current = altStages[0].label;
+  for (const stage of altStages) {
+    if (t >= stage.t) current = stage.label;
+  }
+  return current;
+}
+
+let ticking = false;
+
+function updateScroll() {
+  const doc = document.documentElement;
+  const max = doc.scrollHeight - doc.clientHeight;
+  const t = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+
+  const [r, g, b] = skyColorAt(t);
+  sky.style.background = `linear-gradient(180deg, rgb(${r},${g},${b}), rgb(${Math.round(r * 0.7)},${Math.round(
+    g * 0.7
+  )},${Math.round(b * 0.7)}))`;
+
+  climbRect.setAttribute('y', String(400 - t * 400));
+  climbRect.setAttribute('height', String(t * 400));
+
+  const railPx = window.innerHeight * 0.6;
+  altDot.style.bottom = `${t * railPx}px`;
+  altLabel.style.bottom = `${t * railPx}px`;
+  altLabel.textContent = altLabelAt(t);
+
+  ticking = false;
+}
+
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(updateScroll);
+    ticking = true;
+  }
+});
+window.addEventListener('resize', updateScroll);
+updateScroll();
+
+/* ============================================================
+   Stars (subtle, twinkling, canvas) — climb section background
+   ============================================================ */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let starField = [];
+let starsAnimationId = null;
+
+/* Detect low-end devices to reduce star count for performance */
+const isLowPerfDevice = (
+  /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
+  (!navigator.hardwareConcurrency || navigator.hardwareConcurrency <= 4)
+);
+
+const STAR_DENSITY = isLowPerfDevice ? 14000 : 9000;
+
+function sizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); // cap DPR to 2 for performance
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); // reset before scaling to prevent compounding
+  ctx.scale(dpr, dpr);
+
+  const count = Math.floor((window.innerWidth * window.innerHeight) / STAR_DENSITY);
+  starField = Array.from({ length: count }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight * 0.7,
+    r: Math.random() * 1.4 + 0.2, // CSS-pixel radius; scale transform handles DPR
+    phase: Math.random() * Math.PI * 2,
+  }));
+}
+sizeCanvas();
+
+/* Debounced resize for performance */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(sizeCanvas, 150);
+});
+
+function drawStars(time) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); // reset transform for clears
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+
+  for (const s of starField) {
+    const twinkle = 0.5 + 0.5 * Math.sin(time / 900 + s.phase);
+    ctx.globalAlpha = 0.15 + twinkle * 0.5;
+    ctx.fillStyle = '#F7F5EF';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  starsAnimationId = requestAnimationFrame(drawStars);
+}
+starsAnimationId = requestAnimationFrame(drawStars);
+
+/* Pause/resume canvas animation for performance while offscreen */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && starsAnimationId) {
+    cancelAnimationFrame(starsAnimationId);
+    starsAnimationId = null;
+  } else if (!document.hidden && !starsAnimationId) {
+    starsAnimationId = requestAnimationFrame(drawStars);
+  }
+});
+
+/* ============================================================
+   Flip cards (reasons)
+   ============================================================ */
+document.getElementById('cards').addEventListener('click', (e) => {
+  const card = e.target.closest('.card');
+  if (card) card.classList.toggle('flipped');
+});
+
+/* ============================================================
+   Summit reveal + floating hearts
+   ============================================================ */
+const flagBtn = document.getElementById('flagBtn');
+const summitReveal = document.getElementById('summitReveal');
+
+function spawnHearts() {
+  const count = 24;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '♥';
+      const startX = Math.random() * window.innerWidth;
+      heart.style.left = `${startX}px`;
+      heart.style.top = `${window.innerHeight + 20}px`;
+      heart.style.fontSize = `${12 + Math.random() * 16}px`;
+      heart.style.opacity = String(0.6 + Math.random() * 0.4);
+      document.body.appendChild(heart);
+
+      const drift = (Math.random() - 0.5) * 160;
+      const duration = 2600 + Math.random() * 1800;
+      const anim = heart.animate(
+        [
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: heart.style.opacity },
+          {
+            transform: `translate(${drift}px, -${window.innerHeight + 120}px) rotate(${
+              (Math.random() - 0.5) * 60
+            }deg)`,
+            opacity: 0,
+          },
+        ],
+        { duration, easing: 'ease-out' }
+      );
+      anim.onfinish = () => heart.remove();
+    }, i * 90);
+  }
+}
+
+flagBtn.addEventListener('click', () => {
+  summitReveal.classList.add('shown');
+  spawnHearts();
+  flagBtn.disabled = true;
+  flagBtn.style.opacity = '0.5';
+  flagBtn.style.cursor = 'default';
+});
+
+/* ============================================================
+   Orientation change: re-trigger scroll update for mobile
+   ============================================================ */
+if ('screen' in window && 'orientation' in window.screen) {
+  window.screen.orientation.addEventListener('change', () => {
+    setTimeout(updateScroll, 200);
+  });
+}
