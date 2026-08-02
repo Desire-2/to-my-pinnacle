@@ -1,6 +1,6 @@
 {
-  "rewrites": [
-    { "source": "/to-my-pinnacle", "destination": "/" },
-    { "source": "/to-my-pinnacle/:path*", "destination": "/" }
+  "redirects": [
+    { "source": "/to-my-pinnacle", "destination": "/", "permanent": true },
+    { "source": "/to-my-pinnacle/:path*", "destination": "/", "permanent": true }
   ]
 }
