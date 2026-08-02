@@ -320,6 +320,63 @@ html.lock-scroll body {
   .writing-hand { display: none; }
 }
 
+/* ============================================================
+   Welcome eyebrow — shimmering gold, letters rise in one by one
+   The shimmer gradient lives on EACH letter (each clips its own
+   background to its own text), which avoids the cross-browser
+   clipping bugs of parent-level background-clip:text + child
+   transforms/filters.
+   ============================================================ */
+.eyebrow.shimmer {
+  letter-spacing: 0.12em; /* tighter than base 0.18em so the longer greeting wraps gracefully */
+}
+.eyebrow.shimmer .eb-letter {
+  display: inline-block;
+  background: linear-gradient(100deg, var(--gold) 0%, #FFE3A0 25%, var(--gold) 50%, #FFF4D6 75%, var(--gold) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  opacity: 0;
+  transform: translateY(0.6em) rotate(6deg) scale(0.6);
+  animation:
+    eb-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    eyebrow-sheen 3.5s linear infinite;
+  animation-delay: calc(var(--i) * 0.045s + 0.15s);
+}
+
+@keyframes eb-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+@keyframes eyebrow-sheen {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 250% 50%; }
+}
+
+/* Fallback: if background-clip:text is unsupported, show solid gold */
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .eyebrow.shimmer .eb-letter {
+    -webkit-text-fill-color: var(--gold);
+    color: var(--gold);
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow.shimmer .eb-letter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    -webkit-text-fill-color: var(--gold);
+    color: var(--gold);
+    background: none;
+  }
+}
+
 /* mystery gift grid */
 .gift-grid {
   display: grid;

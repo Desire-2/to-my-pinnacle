@@ -8,7 +8,7 @@ const CONTENT = {
   herName: 'my Pinnacle',
 
   welcome: {
-    eyebrow: "Girlfriend's Day",
+    eyebrow: "Happy Girlfriend's Day my Pinnacle",
     title: 'For the girl who makes it all worth it.',
     sub: "I made this for you. There's a mountain to climb, a letter to read, and a gift hidden inside. One rule: whatever you pick is what you get.",
     cta: 'Choose Your Gift',
@@ -80,7 +80,7 @@ app.innerHTML = `
   <section class="screen active" id="screenWelcome">
     <div class="night-bg" id="starsWelcome"></div>
     <div class="screen-content" id="welcomeContent">
-      <div class="eyebrow">${CONTENT.welcome.eyebrow}</div>
+      <div class="eyebrow shimmer" id="welcomeEyebrow">${CONTENT.welcome.eyebrow}</div>
       <h1 class="screen-title">
         <span class="typewriter" id="welcomeType" aria-label="${CONTENT.welcome.title}"></span>
         <span class="writing-hand" id="welcomeHand" aria-hidden="true">✍️</span>
@@ -148,7 +148,7 @@ app.innerHTML = `
 
     <main>
       <section class="hero">
-        <div class="eyebrow">Girlfriend's Day &middot; a climb</div>
+        <div class="eyebrow">Happy Girlfriend's Day &middot; a climb</div>
         <h1>To <span class="name">${CONTENT.herName}</span>,<br />the climb starts here</h1>
         <p class="sub">${CONTENT.heroSub}</p>
         <div class="scroll-cue"><span class="arrow">&#8595;</span> scroll to begin the climb</div>
@@ -305,6 +305,33 @@ function typeWelcomeTitle() {
 }
 
 typeWelcomeTitle();
+
+/* ============================================================
+   Welcome eyebrow — shimmering gold, letters rise in one by one
+   ============================================================ */
+const welcomeEyebrow = document.getElementById('welcomeEyebrow');
+
+function animateEyebrow() {
+  const text = CONTENT.welcome.eyebrow;
+
+  // Reduced motion: show the text plainly, no letter animation
+  if (prefersReducedMotion) {
+    welcomeEyebrow.textContent = text;
+    return;
+  }
+
+  let letterIndex = 0;
+  welcomeEyebrow.innerHTML = [...text]
+    .map((ch) => {
+      if (ch === ' ') return '&nbsp;'; // spaces stay put, not animated
+      const span = `<span class="eb-letter" style="--i:${letterIndex}">${ch}</span>`;
+      letterIndex += 1;
+      return span;
+    })
+    .join('');
+}
+
+animateEyebrow();
 
 /* ============================================================
    Mystery gift selection — pick one, it's locked in
