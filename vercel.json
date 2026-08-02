@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/to-my-pinnacle", "destination": "/" },
+    { "source": "/to-my-pinnacle/:path*", "destination": "/" }
+  ]
+}
