@@ -434,16 +434,41 @@ html.lock-scroll body {
   height: clamp(150px, 190px, 220px);
   cursor: pointer;
   border-radius: 16px;
-  transition: opacity 0.4s ease, filter 0.4s ease;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s ease,
+    filter 0.4s ease,
+    box-shadow 0.35s ease;
+  /* Staggered deal-in when the gift screen appears (backwards fill hides
+     each card until its turn, then reverts so hover stays free) */
+  animation: gift-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 0.09s + 0.25s);
+}
+@keyframes gift-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.9); }
 }
 .gift-card:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
   border-radius: 16px;
 }
+/* hover: the card leans up and the wax seal warms */
+.gift-card:not(.locked):not(.flipped):hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
+}
+/* transform only — box-shadow is owned by the infinite seal-breathe
+   animation, so a hover box-shadow here would be dead code */
+.gift-card:not(.locked):not(.flipped):hover .wax-seal {
+  transform: scale(1.1);
+}
+.gift-card:not(.locked):not(.flipped):active {
+  transform: translateY(-2px) scale(0.98);
+}
 .gift-card.locked {
   opacity: 0.35;
   filter: grayscale(0.6);
+  transform: translateY(8px) scale(0.95);
   pointer-events: none;
 }
 
@@ -452,7 +477,7 @@ html.lock-scroll body {
   display: block;
   width: 100%;
   height: 100%;
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); /* springy flip */
   transform-style: preserve-3d;
 }
 .gift-card.flipped .gift-card-inner { transform: rotateY(180deg); }
@@ -488,6 +513,14 @@ html.lock-scroll body {
   font-style: italic;
   font-size: clamp(18px, 22px, 26px);
   box-shadow: 0 6px 18px rgba(232, 93, 76, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  /* gentle breathing glow that draws the eye (box-shadow only, so it
+     never fights the hover transform) */
+  animation: seal-breathe 2.8s ease-in-out infinite;
+}
+@keyframes seal-breathe {
+  0%, 100% { box-shadow: 0 6px 18px rgba(232, 93, 76, 0.35); }
+  50% { box-shadow: 0 6px 26px rgba(232, 93, 76, 0.6); }
 }
 
 .gift-back {
@@ -497,6 +530,15 @@ html.lock-scroll body {
 }
 .gift-card.chosen .gift-back {
   box-shadow: 0 0 0 3px var(--snow), 0 12px 30px rgba(242, 184, 75, 0.4);
+  animation: chosen-glow 1.8s ease-in-out infinite;
+}
+@keyframes chosen-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 3px var(--snow), 0 12px 30px rgba(242, 184, 75, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--snow), 0 16px 44px rgba(242, 184, 75, 0.7);
+  }
 }
 .gift-icon svg { width: clamp(28px, 34px, 40px); height: clamp(28px, 34px, 40px); color: var(--night); }
 .gift-label {
@@ -1029,6 +1071,11 @@ h2.camp-title {
   }
   .scroll-cue .arrow { animation: none; }
   .card-inner, .summit-reveal { transition: none; }
+  /* gift cards appear instantly — no staggered deal-in or pulsing glows */
+  .gift-card, .wax-seal, .gift-card.chosen .gift-back {
+    animation: none !important;
+    animation-delay: 0s !important;
+  }
 }
 
 /* ============================================================

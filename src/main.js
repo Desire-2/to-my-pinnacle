@@ -100,7 +100,7 @@ app.innerHTML = `
       <div class="gift-grid" id="giftGrid">
         ${GIFTS.map(
           (g, i) => `
-          <button class="gift-card" data-i="${i}" aria-label="Sealed gift ${i + 1}">
+          <button class="gift-card" data-i="${i}" style="--i:${i}" aria-label="Sealed gift ${i + 1}">
             <span class="gift-card-inner">
               <span class="gift-face gift-front">
                 <span class="wax-seal">?</span>
