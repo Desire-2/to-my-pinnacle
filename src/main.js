@@ -435,30 +435,51 @@ function spawnSparkles(btn) {
   }
 }
 
-/* Confetti burst when the chosen gift card is revealed — pieces fly out
-   from the card, arc with fake gravity, spin, and flutter down */
+/* Confetti celebration when the chosen gift card is revealed — a main
+   burst from the card center, two more tossed from the hands at the card's
+   lower corners, and a finale pop timed to the moment the flip lands */
 function spawnConfetti(btn) {
   if (prefersReducedMotion) return;
   const rect = btn.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
+  const colors = confettiColors();
+  const count = isLowPerfDevice ? 26 : 50; // per burst, lighter on low-end phones
+
+  // main burst from the card center
+  confettiBurst(cx, cy, count, colors);
+  // both hands toss from the card's lower corners
+  confettiBurst(rect.left + rect.width * 0.18, rect.bottom, Math.round(count * 0.6), colors);
+  confettiBurst(rect.right - rect.width * 0.18, rect.bottom, Math.round(count * 0.6), colors);
+
+  // finale pop as the springy flip (0.8s) lands — skipped if she's
+  // already moved on to the climb screen
+  setTimeout(() => {
+    if (!screenGift.classList.contains('active')) return;
+    confettiBurst(cx, cy - rect.height * 0.25, Math.round(count * 0.7), colors);
+  }, 820);
+}
+
+function confettiColors() {
   // theme palette pulled from the CSS variables so the colors can't drift
   const rootStyle = getComputedStyle(document.documentElement);
-  const colors = [
+  return [
     rootStyle.getPropertyValue('--gold').trim(),
     rootStyle.getPropertyValue('--coral').trim(),
     rootStyle.getPropertyValue('--snow').trim(),
     '#FFE9A8',
     '#D8B4FE',
   ];
-  const COUNT = isLowPerfDevice ? 55 : 110; // lighter burst on low-end phones
-  for (let i = 0; i < COUNT; i++) {
+}
+
+function confettiBurst(ox, oy, count, colors) {
+  for (let i = 0; i < count; i++) {
     const c = document.createElement('div');
     c.className = 'confetti';
     if (Math.random() < 0.3) c.classList.add('confetti-round');
     c.style.background = colors[Math.floor(Math.random() * colors.length)];
-    c.style.left = `${cx}px`;
-    c.style.top = `${cy}px`;
+    c.style.left = `${ox}px`;
+    c.style.top = `${oy}px`;
     document.body.appendChild(c);
 
     // random upward blast angle with a wide fan
