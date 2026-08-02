@@ -9,45 +9,45 @@ const CONTENT = {
 
   welcome: {
     eyebrow: "Girlfriend's Day",
-    title: 'For the girl who is the whole point of the climb.',
-    sub: "I made you something. There's a mountain to climb, a letter to read, and a gift hidden in it somewhere. Only one rule: whichever one you pick is the one you get.",
+    title: 'For the girl who makes it all worth it.',
+    sub: "I made this for you. There's a mountain to climb, a letter to read, and a gift hidden inside. One rule: whatever you pick is what you get.",
     cta: 'Choose Your Gift',
   },
 
   giftIntro: {
     eyebrow: 'Six sealed gifts',
     title: 'Pick one. No peeking, no take-backs.',
-    sub: "Whatever's under the card you choose is what's coming your way. Choose with your heart, not your head.",
+    sub: 'Whatever is under the card you pick is coming to you. Choose with your heart, not your head.',
   },
 
   heroSub:
-    "Now that it's decided — we're doing the rest of this the only way that felt right: climbing. Scroll up through camp after camp. There's a summit waiting at the top, and it has your name on it.",
+    "Now that it's decided, we'll do the rest one way: climbing. Scroll up through camp after camp. There's a summit waiting at the top, and it has your name on it.",
 
   campI: {
     marker: 'CAMP I — 1,400m',
     title: 'Where it started',
     body:
-      "I still remember the exact, ordinary moment I realized you weren't ordinary at all. Somewhere between then and now, you stopped being a person I was getting to know and became the person I plan my life around.",
+      "I still remember the exact moment I knew you were special. Somewhere between then and now, you stopped being someone I was getting to know and became the person I plan my life around.",
   },
 
   campII: {
     marker: 'CAMP II — 3,200m',
-    title: 'A few reasons, flipped',
+    title: 'A few reasons',
     cards: [
-      { front: '01', back: 'The way you laugh before the joke is even finished.' },
-      { front: '02', back: 'How you remember the small things I mention once.' },
-      { front: '03', back: 'You make hard days feel survivable, just by texting back.' },
-      { front: '04', back: "You're the calmest, most stubbornly kind person I know." },
+      { front: '01', back: 'The way you laugh before the joke even ends.' },
+      { front: '02', back: 'How you remember the small things I say once.' },
+      { front: '03', back: 'You make hard days feel easier, just by texting back.' },
+      { front: '04', back: "You're the calmest, kindest person I know." },
     ],
   },
 
   campIII: {
     marker: 'CAMP III — 5,600m — STORM RIDGE',
-    title: 'A letter, for the exposed part of the climb',
+    title: 'A letter, for the hard part of the climb',
     letter: [
-      "There's a stretch on every mountain where the weather turns and you find out what you're actually made of. I've had a few of those this year, and you were there for every single one.",
-      "Not fixing things. Not disappearing either. Just — there. Steady. Somehow making the wind feel smaller.",
-      "I don't say it enough, so I'm saying it here, at altitude, where it counts: thank you for being the reason the hard parts feel climbable.",
+      "Every mountain has a part where the weather turns and you find out what you're made of. I had a few of those this year, and you were there for every single one.",
+      "You didn't fix things. You didn't disappear either. You were just there. Steady. Making the wind feel smaller.",
+      "I don't say it enough, so I'm saying it here: thank you for being the reason the hard parts feel possible.",
     ],
     signoff: '— still climbing, still choosing you',
   },
@@ -56,7 +56,7 @@ const CONTENT = {
     buttonLabel: 'Plant the flag',
     revealTitle: `You are ${'my Pinnacle'}.`,
     revealBody:
-      "Not the destination — the whole reason the climb is worth doing. Happy Girlfriend's Day. Here's to every peak still ahead of us, and to doing them together, one ridiculous, wonderful step at a time.",
+      "Not the finish line — the whole reason the climb is worth it. Happy Girlfriend's Day. Here's to every peak ahead of us, and to reaching them together, one step at a time.",
     date: new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
   },
 };
@@ -145,7 +145,7 @@ app.innerHTML = `
 
     <main>
       <section class="hero">
-        <div class="eyebrow">Girlfriend's Day &middot; an ascent</div>
+        <div class="eyebrow">Girlfriend's Day &middot; a climb</div>
         <h1>To <span class="name">${CONTENT.herName}</span>,<br />the climb starts here</h1>
         <p class="sub">${CONTENT.heroSub}</p>
         <div class="scroll-cue"><span class="arrow">&#8595;</span> scroll to begin the climb</div>
@@ -188,7 +188,7 @@ app.innerHTML = `
       <section class="summit">
         <div class="camp-marker">SUMMIT — 8,848m</div>
         <h2 class="camp-title">You made it.</h2>
-        <p class="camp-body">One flag, one view, one very overdue message.</p>
+        <p class="camp-body">One flag, one view, one message that was long overdue.</p>
         <button class="flag-btn" id="flagBtn">${CONTENT.summit.buttonLabel}</button>
         <div class="summit-reveal" id="summitReveal">
           <h2>${CONTENT.summit.revealTitle}</h2>
@@ -277,8 +277,8 @@ giftGrid.addEventListener('click', (e) => {
 
   spawnSparkles(btn);
 
-  giftResultText.innerHTML = `You picked <strong>${chosenGift.label}</strong>. Locked in — that one's yours. 🎁`;
-  summitGiftLine.textContent = `(And somewhere between base camp and here, ${chosenGift.label.toLowerCase()} is already on its way to you.)`;
+  giftResultText.innerHTML = `You picked <strong>${chosenGift.label}</strong>. Locked in — that one is yours. 🎁`;
+  summitGiftLine.textContent = `(And somewhere on the way up, ${chosenGift.label.toLowerCase()} is already on its way to you.)`;
 
   setTimeout(() => giftResult.classList.add('shown'), 400);
 });

@@ -118,7 +118,7 @@ body {
   bottom: 0;
   transform: translateY(50%);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.03em;
   color: var(--mist);
   white-space: nowrap;
@@ -229,15 +229,15 @@ html.lock-scroll body {
 .screen-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.8rem, 6vw, 4rem);
+  font-size: clamp(2rem, 6.5vw, 4.25rem);
   line-height: 1.08;
   margin: 0 0 var(--space-md);
 }
-.screen-title.small { font-size: clamp(1.4rem, 4.4vw, 2.6rem); }
+.screen-title.small {  font-size: clamp(1.6rem, 4.8vw, 2.9rem); }
 
 .screen-sub {
   color: var(--mist);
-  font-size: clamp(0.9rem, 1.05rem, 1.15rem);
+  font-size: clamp(1.05rem, 1.25rem, 1.4rem);
   line-height: 1.7;
   max-width: min(48ch, 90vw);
   margin: 0 0 var(--space-lg);
@@ -248,7 +248,7 @@ html.lock-scroll body {
   color: var(--night);
   border: none;
   font-family: var(--font-mono);
-  font-size: clamp(11px, 13px, 14px);
+  font-size: clamp(13px, 15px, 16px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: clamp(14px, 16px, 20px) clamp(24px, 32px, 40px);
@@ -344,7 +344,7 @@ html.lock-scroll body {
 .gift-icon svg { width: clamp(28px, 34px, 40px); height: clamp(28px, 34px, 40px); color: var(--night); }
 .gift-label {
   font-family: var(--font-mono);
-  font-size: clamp(10px, 11px, 12px);
+  font-size: clamp(12px, 13px, 14px);
   letter-spacing: 0.04em;
   text-align: center;
   line-height: 1.35;
@@ -360,7 +360,7 @@ html.lock-scroll body {
   gap: var(--space-md);
 }
 .gift-result.shown { opacity: 1; transform: translateY(0); }
-.gift-result p { color: var(--mist); font-size: clamp(0.9rem, 1rem, 1.1rem); max-width: min(40ch, 85vw); }
+.gift-result p { color: var(--mist); font-size: clamp(1.05rem, 1.2rem, 1.3rem); max-width: min(40ch, 85vw); }
 
 .sparkle {
   position: fixed;
@@ -375,7 +375,7 @@ html.lock-scroll body {
 
 .summit-gift-line {
   font-family: var(--font-mono);
-  font-size: clamp(11px, 12px, 13px);
+  font-size: clamp(12px, 14px, 15px);
   letter-spacing: 0.02em;
   color: var(--gold);
   margin-top: var(--space-sm);
@@ -402,7 +402,7 @@ section {
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: clamp(10px, 12px, 13px);
+  font-size: clamp(12px, 14px, 15px);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold);
@@ -412,7 +412,7 @@ section {
 h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; }
 
 .hero h1 {
-  font-size: clamp(2rem, 8vw, 6rem);
+  font-size: clamp(2.2rem, 8.5vw, 6.25rem);
   line-height: 1.02;
   max-width: 14ch;
 }
@@ -424,7 +424,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; }
 .hero p.sub {
   margin-top: var(--space-md);
   max-width: min(46ch, 90vw);
-  font-size: clamp(0.95rem, 1.1rem, 1.2rem);
+  font-size: clamp(1.1rem, 1.3rem, 1.45rem);
   color: var(--mist);
   line-height: 1.6;
 }
@@ -432,7 +432,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; }
 .scroll-cue {
   margin-top: clamp(40px, 60px, 80px);
   font-family: var(--font-mono);
-  font-size: clamp(11px, 12px, 13px);
+  font-size: clamp(12px, 14px, 15px);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mist-dim);
@@ -453,21 +453,21 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; }
 
 .camp-marker {
   font-family: var(--font-mono);
-  font-size: clamp(11px, 13px, 14px);
+  font-size: clamp(13px, 15px, 16px);
   letter-spacing: 0.1em;
   color: var(--gold);
   margin-bottom: var(--space-md);
 }
 
 h2.camp-title {
-  font-size: clamp(1.4rem, 5vw, 3.2rem);
+  font-size: clamp(1.6rem, 5.5vw, 3.4rem);
   max-width: 16ch;
   margin-bottom: var(--space-md);
 }
 
 .camp-body {
   max-width: min(50ch, 90vw);
-  font-size: clamp(0.95rem, 1.05rem, 1.15rem);
+  font-size: clamp(1.1rem, 1.25rem, 1.4rem);
   line-height: 1.75;
   color: var(--mist);
 }
@@ -510,7 +510,7 @@ h2.camp-title {
   background: rgba(247, 245, 239, 0.06);
   border: 1px solid rgba(247, 245, 239, 0.18);
   font-family: var(--font-mono);
-  font-size: clamp(12px, 13px, 14px);
+  font-size: clamp(13px, 15px, 16px);
   letter-spacing: 0.06em;
   color: var(--mist);
 }
@@ -519,7 +519,7 @@ h2.camp-title {
   color: var(--night);
   transform: rotateY(180deg);
   font-family: var(--font-display);
-  font-size: clamp(0.9rem, 1.05rem, 1.15rem);
+  font-size: clamp(1.05rem, 1.25rem, 1.4rem);
   line-height: 1.4;
   font-weight: 500;
 }
@@ -528,7 +528,7 @@ h2.camp-title {
 .letter {
   max-width: min(58ch, 92vw);
   font-family: var(--font-display);
-  font-size: clamp(1rem, 1.25rem, 1.4rem);
+  font-size: clamp(1.15rem, 1.4rem, 1.6rem);
   line-height: 1.85;
   color: var(--snow);
 }
@@ -550,7 +550,7 @@ h2.camp-title {
   border: 1.5px solid var(--gold);
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: clamp(11px, 13px, 14px);
+  font-size: clamp(13px, 15px, 16px);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: clamp(14px, 16px, 20px) clamp(24px, 30px, 36px);
@@ -582,20 +582,20 @@ h2.camp-title {
   transform: translateY(0);
 }
 .summit-reveal h2 {
-  font-size: clamp(1.8rem, 6vw, 4rem);
+  font-size: clamp(2rem, 6.5vw, 4.25rem);
   font-style: italic;
   color: var(--gold);
   margin-bottom: var(--space-md);
 }
 .summit-reveal p {
-  font-size: clamp(0.95rem, 1.1rem, 1.2rem);
+  font-size: clamp(1.1rem, 1.3rem, 1.45rem);
   line-height: 1.75;
   color: var(--mist);
 }
 .summit-date {
   margin-top: var(--space-lg);
   font-family: var(--font-mono);
-  font-size: clamp(11px, 12px, 13px);
+  font-size: clamp(12px, 14px, 15px);
   letter-spacing: 0.1em;
   color: var(--mist-dim);
 }
@@ -626,14 +626,14 @@ h2.camp-title {
   }
 
   .screen-title {
-    font-size: clamp(1.5rem, 7vw, 1.8rem);
+    font-size: clamp(1.8rem, 8vw, 2.1rem);
   }
   .screen-title.small {
-    font-size: clamp(1.2rem, 5vw, 1.4rem);
+    font-size: clamp(1.4rem, 6vw, 1.7rem);
   }
 
   .screen-sub {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
   }
 
   .gift-grid {
@@ -645,14 +645,14 @@ h2.camp-title {
   }
 
   .hero h1 {
-    font-size: clamp(1.6rem, 10vw, 2rem);
+    font-size: clamp(1.9rem, 11vw, 2.3rem);
   }
   .hero p.sub {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
   }
 
   .camp-title {
-    font-size: clamp(1.2rem, 6vw, 1.4rem);
+    font-size: clamp(1.4rem, 7vw, 1.7rem);
   }
 
   .cards {
@@ -666,11 +666,11 @@ h2.camp-title {
     padding: 10px;
   }
   .card-back {
-    font-size: 0.85rem;
+    font-size: 1rem;
   }
 
   .letter {
-    font-size: 0.95rem;
+    font-size: 1.3rem;
   }
 
   section {
@@ -685,7 +685,7 @@ h2.camp-title {
   }
 
   .screen-title {
-    font-size: clamp(1.6rem, 6.5vw, 2rem);
+    font-size: clamp(1.9rem, 7.5vw, 2.3rem);
   }
 }
 
@@ -703,7 +703,7 @@ h2.camp-title {
   }
 
   .hero h1 {
-    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    font-size: clamp(2.8rem, 8vw, 4rem);
   }
 }
 
@@ -735,11 +735,11 @@ h2.camp-title {
 
   .camp-body {
     max-width: 55ch;
-    font-size: 1.15rem;
+    font-size: 1.3rem;
   }
 
   .letter {
-    font-size: 1.35rem;
+    font-size: 1.5rem;
     max-width: 62ch;
   }
 }
@@ -776,11 +776,11 @@ h2.camp-title {
   }
 
   .screen-title {
-    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    font-size: clamp(1.4rem, 4.5vw, 1.8rem);
     margin-bottom: 10px;
   }
   .screen-sub {
-    font-size: 0.85rem;
+    font-size: 1rem;
     margin-bottom: 16px;
   }
 
@@ -793,7 +793,7 @@ h2.camp-title {
   }
 
   .gift-result p {
-    font-size: 0.85rem;
+    font-size: 1rem;
   }
 
   section {
@@ -803,7 +803,7 @@ h2.camp-title {
   }
 
   .hero h1 {
-    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-size: clamp(1.6rem, 5.5vw, 2.2rem);
   }
 
   .scroll-cue {
@@ -823,7 +823,7 @@ h2.camp-title {
   }
 
   .letter {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
   }
 }
 
