@@ -372,6 +372,13 @@ function animateEyebrow() {
 
 animateEyebrow();
 
+/* Detect low-end devices (used by the gift confetti + star field to
+   reduce element counts for performance) */
+const isLowPerfDevice = (
+  /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
+  (!navigator.hardwareConcurrency || navigator.hardwareConcurrency <= 4)
+);
+
 /* ============================================================
    Mystery gift selection — pick one, it's locked in
    ============================================================ */
@@ -395,6 +402,7 @@ giftGrid.addEventListener('click', (e) => {
   });
 
   spawnSparkles(btn);
+  spawnConfetti(btn);
 
   giftResultText.innerHTML = `You picked <strong>${chosenGift.label}</strong>. Locked in — that one is yours. 🎁`;
   summitGiftLine.textContent = `(And somewhere on the way up, ${chosenGift.label.toLowerCase()} is already on its way to you.)`;
@@ -424,6 +432,64 @@ function spawnSparkles(btn) {
       { duration: 700 + Math.random() * 300, easing: 'ease-out' }
     );
     anim.onfinish = () => s.remove();
+  }
+}
+
+/* Confetti burst when the chosen gift card is revealed — pieces fly out
+   from the card, arc with fake gravity, spin, and flutter down */
+function spawnConfetti(btn) {
+  if (prefersReducedMotion) return;
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  // theme palette pulled from the CSS variables so the colors can't drift
+  const rootStyle = getComputedStyle(document.documentElement);
+  const colors = [
+    rootStyle.getPropertyValue('--gold').trim(),
+    rootStyle.getPropertyValue('--coral').trim(),
+    rootStyle.getPropertyValue('--snow').trim(),
+    '#FFE9A8',
+    '#D8B4FE',
+  ];
+  const COUNT = isLowPerfDevice ? 55 : 110; // lighter burst on low-end phones
+  for (let i = 0; i < COUNT; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    if (Math.random() < 0.3) c.classList.add('confetti-round');
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.left = `${cx}px`;
+    c.style.top = `${cy}px`;
+    document.body.appendChild(c);
+
+    // random upward blast angle with a wide fan
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+    const speed = 260 + Math.random() * 380;
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    const duration = 1500 + Math.random() * 1300;
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (540 + Math.random() * 540);
+    const drift = (Math.random() - 0.5) * 260;
+
+    // sample the parabola so pieces arc upward then fall with gravity
+    const steps = 20;
+    const keyframes = [];
+    const gravity = 1500;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = vx * t * duration * 0.001 + drift * t;
+      const y = vy * t * duration * 0.001 + 0.5 * gravity * (t * duration * 0.001) ** 2;
+      keyframes.push({
+        transform: `translate(${x}px, ${y}px) rotate(${spin * t}deg)`,
+        opacity: t < 0.85 ? 1 : Math.max(0, 1 - (t - 0.85) / 0.15),
+      });
+    }
+
+    const anim = c.animate(keyframes, {
+      duration,
+      easing: 'linear',
+      fill: 'forwards',
+    });
+    anim.onfinish = () => c.remove();
   }
 }
 
@@ -518,12 +584,6 @@ const canvas = document.getElementById('stars');
 const ctx = canvas.getContext('2d');
 let starField = [];
 let starsAnimationId = null;
-
-/* Detect low-end devices to reduce star count for performance */
-const isLowPerfDevice = (
-  /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
-  (!navigator.hardwareConcurrency || navigator.hardwareConcurrency <= 4)
-);
 
 const STAR_DENSITY = isLowPerfDevice ? 14000 : 9000;
 

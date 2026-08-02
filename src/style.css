@@ -572,6 +572,21 @@ html.lock-scroll body {
   box-shadow: 0 0 8px var(--gold);
 }
 
+.confetti {
+  position: fixed;
+  z-index: 60;
+  width: 9px;
+  height: 16px;
+  border-radius: 2px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.confetti-round {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
 .summit-gift-line {
   font-family: var(--font-mono);
   font-size: clamp(12px, 14px, 15px);
