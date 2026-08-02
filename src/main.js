@@ -34,7 +34,7 @@ const CONTENT = {
     marker: 'CAMP II — 3,200m',
     title: 'A few reasons',
     cards: [
-      { front: '01', back: 'The way you laugh before the joke even ends.' },
+      { front: '01', back: 'The way you always know how to handle any situation.' },
       { front: '02', back: 'How you remember the small things I say once.' },
       { front: '03', back: 'You make hard days feel easier, just by texting back.' },
       { front: '04', back: "You're the calmest, kindest person I know." },
