@@ -710,9 +710,61 @@ function spawnHearts() {
   }
 }
 
+/* Summit confetti — a pop from the planted flag plus a shower of pieces
+   raining down from the sky. The summit sky is bright gold, so the palette
+   uses dark ink + coral that pop against it */
+function spawnSummitConfetti() {
+  if (prefersReducedMotion) return;
+  const rootStyle = getComputedStyle(document.documentElement);
+  const colors = [
+    rootStyle.getPropertyValue('--night').trim(),
+    rootStyle.getPropertyValue('--dusk').trim(),
+    rootStyle.getPropertyValue('--coral').trim(),
+    rootStyle.getPropertyValue('--snow').trim(),
+    '#D8B4FE',
+  ];
+
+  // pop straight out of the flag itself
+  const rect = flagBtn.getBoundingClientRect();
+  confettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, isLowPerfDevice ? 28 : 55, colors);
+
+  // shower: pieces fall from above the viewport, swaying as they drop
+  const count = isLowPerfDevice ? 40 : 80;
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    if (Math.random() < 0.3) c.classList.add('confetti-round');
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.left = `${Math.random() * window.innerWidth}px`;
+    c.style.top = `${-30 - Math.random() * 70}px`; // start just above the viewport
+    document.body.appendChild(c);
+
+    const sway = (Math.random() - 0.5) * 220;
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 540);
+    const fall = window.innerHeight + 180; // fall past the bottom edge
+    const anim = c.animate(
+      [
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        {
+          transform: `translate(${sway}px, ${fall}px) rotate(${spin}deg)`,
+          opacity: 0,
+        },
+      ],
+      {
+        duration: 2200 + Math.random() * 1600,
+        delay: Math.random() * 1400, // stagger so it reads as continuous rain
+        easing: 'ease-in',
+        fill: 'forwards',
+      }
+    );
+    anim.onfinish = () => c.remove();
+  }
+}
+
 flagBtn.addEventListener('click', () => {
   summitReveal.classList.add('shown');
   spawnHearts();
+  spawnSummitConfetti();
   flagBtn.disabled = true;
   flagBtn.style.opacity = '0.5';
   flagBtn.style.cursor = 'default';
