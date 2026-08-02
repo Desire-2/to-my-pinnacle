@@ -190,15 +190,10 @@ html.lock-scroll body {
 }
 .screen.active { display: flex; opacity: 1; }
 
-/* Flex spacers that center content when it fits, collapse to 0 when it overflows */
-.screen::before,
-.screen::after {
-  content: '';
-  flex: 1 1 0;
-  min-height: 0;
-  pointer-events: none;
-}
-
+/* Safe vertical centering: auto margins center the content when it fits and
+   collapse to 0 on overflow, so the top of the content always stays reachable
+   by scrolling (flex spacers / justify-content:center can clip the top of
+   overflowing content on large screens instead). */
 .screen-content {
   position: relative;
   max-width: min(56ch, 90vw);
@@ -206,6 +201,7 @@ html.lock-scroll body {
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
+  margin: auto;
 }
 .screen-content.wide { max-width: min(900px, 92vw); }
 
