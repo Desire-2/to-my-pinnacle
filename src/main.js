@@ -403,6 +403,7 @@ giftGrid.addEventListener('click', (e) => {
 
   spawnSparkles(btn);
   spawnConfetti(btn);
+  playCelebrationPop();
 
   giftResultText.innerHTML = `You picked <strong>${chosenGift.label}</strong>. Locked in — that one is yours. 🎁`;
   summitGiftLine.textContent = `(And somewhere on the way up, ${chosenGift.label.toLowerCase()} is already on its way to you.)`;
@@ -457,6 +458,7 @@ function spawnConfetti(btn) {
   setTimeout(() => {
     if (!screenGift.classList.contains('active')) return;
     confettiBurst(cx, cy - rect.height * 0.25, Math.round(count * 0.7), colors);
+    playCelebrationPop(0.6); // softer echo, right as the flip lands
   }, 820);
 }
 
@@ -511,6 +513,54 @@ function confettiBurst(ox, oy, count, colors) {
       fill: 'forwards',
     });
     anim.onfinish = () => c.remove();
+  }
+}
+
+/* Soft celebratory pop when a gift card is revealed — synthesized with the
+   Web Audio API so no audio files are needed. Created lazily on the click
+   (a user gesture), which keeps browsers' autoplay policies happy. */
+let popCtx = null;
+
+function playCelebrationPop(volume = 1) {
+  if (prefersReducedMotion) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!popCtx) popCtx = new AC();
+    if (popCtx.state === 'suspended') popCtx.resume();
+
+    const now = popCtx.currentTime;
+    const master = popCtx.createGain();
+    master.gain.value = 0.6 * volume;
+    master.connect(popCtx.destination);
+
+    // the "pop" body — a quick upward chirp that falls away softly
+    const osc = popCtx.createOscillator();
+    const g1 = popCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(540, now + 0.09);
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    osc.connect(g1).connect(master);
+    osc.start(now);
+    osc.stop(now + 0.28);
+
+    // a bright "blip" shimmer on top, quieter, for the celebratory feel
+    const spark = popCtx.createOscillator();
+    const g2 = popCtx.createGain();
+    spark.type = 'triangle';
+    spark.frequency.setValueAtTime(780, now);
+    spark.frequency.exponentialRampToValueAtTime(1240, now + 0.06);
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    spark.connect(g2).connect(master);
+    spark.start(now);
+    spark.stop(now + 0.16);
+  } catch (e) {
+    /* audio is a nicety — never let it break the experience */
   }
 }
 
