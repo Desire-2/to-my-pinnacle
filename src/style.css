@@ -267,6 +267,39 @@ html.lock-scroll body {
   white-space: pre-wrap;
 }
 
+/* each letter is hidden until it "inks in" */
+.typewriter .tw-letter {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(0.12em);
+  transition: color 0.5s ease, text-shadow 0.5s ease; /* wet ink settles smoothly to snow */
+}
+.typewriter .tw-letter.shown {
+  animation: tw-ink 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* the newest letter glows warm gold like fresh ink, then settles to snow */
+.typewriter .tw-letter.fresh {
+  color: #FFE9A8;
+  text-shadow: 0 0 14px rgba(242, 184, 75, 0.65);
+}
+@keyframes tw-ink {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* when the whole title is written, a soft gold glint sweeps across it */
+.typewriter.done {
+  animation: title-glint 1.3s ease 0.2s;
+}
+@keyframes title-glint {
+  0%, 100% { text-shadow: 0 0 0 rgba(242, 184, 75, 0); }
+  40% { text-shadow: 0 0 22px rgba(242, 184, 75, 0.5); }
+}
+
 .writing-hand {
   display: inline-block;
   margin-left: 0.08em;
@@ -279,7 +312,14 @@ html.lock-scroll body {
 
 /* pen scribbles while letters appear */
 .writing-hand.writing {
-  animation: hand-write 0.55s ease-in-out infinite;
+  animation: hand-write 0.7s ease-in-out infinite;
+}
+
+/* pen taps the paper as each new letter lands */
+.writing-hand.writing.nudge {
+  animation:
+    hand-write 0.7s ease-in-out infinite,
+    hand-nudge 0.22s ease;
 }
 
 /* when the title is complete, the pen lifts and fades */
@@ -290,6 +330,11 @@ html.lock-scroll body {
 @keyframes hand-write {
   0%, 100% { transform: rotate(-14deg) translateY(0); }
   50% { transform: rotate(8deg) translateY(-0.04em); }
+}
+
+@keyframes hand-nudge {
+  0%, 100% { transform: rotate(-14deg) translateY(0) scale(1); }
+  40% { transform: rotate(-20deg) translateY(0.05em) scale(0.96); }
 }
 
 @keyframes hand-lift {

@@ -279,29 +279,68 @@ function typeWelcomeTitle() {
     return;
   }
 
-  welcomeHand.classList.add('writing');
-  let i = 0;
-
-  const step = () => {
-    i += 1;
-    welcomeType.textContent = text.slice(0, i);
-
-    if (i < text.length) {
-      // variable speed for an organic, hand-written feel
-      const delay = 45 + Math.random() * 45;
-      setTimeout(step, delay);
+  // Build each letter as its own span so it can "ink in" individually
+  welcomeType.textContent = '';
+  const letterSpans = [];
+  for (const ch of text) {
+    if (ch === ' ') {
+      // regular space text node: .typewriter has white-space: pre-wrap,
+      // so the space is preserved AND stays a valid line-break point
+      welcomeType.appendChild(document.createTextNode(' '));
     } else {
-      // done writing — the pen lifts off and the rest fades in
-      welcomeHand.classList.remove('writing');
+      const s = document.createElement('span');
+      s.className = 'tw-letter';
+      s.textContent = ch;
+      welcomeType.appendChild(s);
+      letterSpans.push(s);
+    }
+  }
+
+  const isPunct = (c) => /[.,!?—;:]/.test(c);
+  const isCap = (c) => /[A-Z]/.test(c);
+
+  let j = 0; // index into letterSpans
+  welcomeHand.classList.add('writing');
+
+  const step = (textIdx) => {
+    const ch = text[textIdx];
+
+    if (ch !== ' ') {
+      const el = letterSpans[j];
+      el.classList.add('shown');
+      el.classList.add('fresh'); // wet-ink glow on the newest letter
+      if (j > 0) letterSpans[j - 1].classList.remove('fresh');
+      j += 1;
+
+      // pen taps the paper as each letter lands
+      welcomeHand.classList.remove('nudge');
+      void welcomeHand.offsetWidth; // restart the nudge animation
+      welcomeHand.classList.add('nudge');
+    }
+
+    if (j >= letterSpans.length) {
+      // done writing — let the ink settle to snow, pen lifts off, title glints
+      welcomeHand.classList.remove('writing', 'nudge');
       welcomeHand.classList.add('done');
+      welcomeType.querySelectorAll('.tw-letter.fresh').forEach((el) => el.classList.remove('fresh'));
+      welcomeType.classList.add('done');
       welcomeSub.classList.remove('hidden');
       welcomeSub.classList.add('reveal');
       toGiftBtn.classList.remove('hidden');
       toGiftBtn.classList.add('reveal');
+      return;
     }
+
+    // Slower, hand-written pacing: breathe after words, linger on punctuation
+    let delay = 95 + Math.random() * 75;
+    if (ch === ' ') delay += 220;
+    if (isPunct(ch)) delay += 380;
+    if (isCap(text[textIdx + 1] || '')) delay += 90;
+
+    setTimeout(() => step(textIdx + 1), delay);
   };
 
-  setTimeout(step, 450); // brief pause before the pen starts
+  setTimeout(() => step(0), 800); // a calm beat before the pen starts
 }
 
 typeWelcomeTitle();
