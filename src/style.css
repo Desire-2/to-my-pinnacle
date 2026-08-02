@@ -549,7 +549,11 @@ section {
   min-height: 100dvh; /* dynamic viewport height for mobile */
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* Safe centering: centers when content fits, but falls back to
+     top-alignment when it overflows so headings stay reachable
+     (plain justify-content:center can clip the top on large screens). */
+  justify-content: center; /* fallback for browsers without the `safe` keyword */
+  justify-content: safe center;
   padding: var(--section-padding-y) var(--section-padding-x);
   padding-left: calc(var(--section-padding-x) + var(--safe-left));
   padding-right: calc(var(--section-padding-x) + var(--safe-right));
