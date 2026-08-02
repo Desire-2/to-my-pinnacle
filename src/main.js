@@ -202,6 +202,19 @@ app.innerHTML = `
       </section>
     </main>
   </div>
+
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="Turn music off" aria-pressed="false">
+    <svg class="music-icon music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    <svg class="music-icon music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+      <line x1="23" y1="9" x2="17" y2="15"/>
+      <line x1="17" y1="9" x2="23" y2="15"/>
+    </svg>
+  </button>
 `;
 
 /* ============================================================
@@ -523,6 +536,7 @@ let popCtx = null;
 
 function playCelebrationPop(volume = 1) {
   if (prefersReducedMotion) return;
+  if (musicMuted) return; // the mute toggle silences the whole experience
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -563,6 +577,114 @@ function playCelebrationPop(volume = 1) {
     /* audio is a nicety — never let it break the experience */
   }
 }
+
+/* ============================================================
+   Ambient background music — a soft generative chord pad synthesized
+   with the Web Audio API (no audio files). Starts on the first tap
+   anywhere (browsers require a user gesture), with a floating toggle
+   to mute/unmute. Reduced-motion users get nothing automatically.
+   ============================================================ */
+const musicToggle = document.getElementById('musicToggle');
+
+let musicCtx = null;
+let musicMaster = null;
+let musicStarted = false;
+let musicMuted = false;
+let musicChordIdx = 0;
+
+/* a warm, slow progression in Hertz: Cmaj7 -> Am7 -> Fmaj7 -> G */
+const MUSIC_CHORDS = [
+  [261.63, 329.63, 392.0, 493.88],
+  [220.0, 261.63, 329.63, 392.0],
+  [174.61, 220.0, 261.63, 329.63],
+  [196.0, 246.94, 293.66, 392.0],
+];
+const MUSIC_CHORD_SECS = 9;
+const MUSIC_VOLUME = 0.09;
+
+function getMusicCtx() {
+  if (musicCtx) return musicCtx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  musicCtx = new AC();
+  musicMaster = musicCtx.createGain();
+  musicMaster.gain.value = MUSIC_VOLUME;
+  const warmth = musicCtx.createBiquadFilter();
+  warmth.type = 'lowpass';
+  warmth.frequency.value = 1100;
+  musicMaster.connect(warmth).connect(musicCtx.destination);
+  return musicCtx;
+}
+
+function playMusicChord(chord, startTime) {
+  const ctx = musicCtx;
+  if (!ctx) return;
+  chord.forEach((freq) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const g = ctx.createGain();
+    const attack = 2.5;
+    const release = 3.5;
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.exponentialRampToValueAtTime(0.4, startTime + attack);
+    g.gain.setValueAtTime(0.4, startTime + MUSIC_CHORD_SECS - release);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + MUSIC_CHORD_SECS);
+    osc.connect(g).connect(musicMaster);
+    osc.start(startTime);
+    osc.stop(startTime + MUSIC_CHORD_SECS + 0.1);
+  });
+}
+
+function scheduleNextChord() {
+  if (!musicCtx) return;
+  const ctx = musicCtx;
+  const startTime = ctx.currentTime + 0.1;
+  playMusicChord(MUSIC_CHORDS[musicChordIdx % MUSIC_CHORDS.length], startTime);
+  musicChordIdx += 1;
+  setTimeout(scheduleNextChord, MUSIC_CHORD_SECS * 1000);
+}
+
+function startMusic() {
+  try {
+    const ctx = getMusicCtx();
+    if (!ctx || musicStarted) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    musicStarted = true;
+    scheduleNextChord();
+  } catch (e) {
+    /* music is a nicety — never let it break the experience */
+  }
+}
+
+function setMusicMuted(muted) {
+  musicMuted = muted;
+  if (musicCtx && musicMaster) {
+    const t = musicCtx.currentTime;
+    musicMaster.gain.cancelScheduledValues(t);
+    musicMaster.gain.setTargetAtTime(muted ? 0 : MUSIC_VOLUME, t, 0.35);
+  }
+  musicToggle.classList.toggle('muted', muted);
+  musicToggle.setAttribute('aria-pressed', String(muted));
+  musicToggle.setAttribute('aria-label', muted ? 'Turn music on' : 'Turn music off');
+}
+
+musicToggle.addEventListener('click', () => {
+  if (!musicStarted) {
+    startMusic(); // her tap is the user gesture that unlocks audio
+    return;
+  }
+  setMusicMuted(!musicMuted);
+});
+
+/* first tap anywhere starts the ambient music (autoplay-safe), unless
+   the tap was on the toggle itself, which handles its own start */
+document.addEventListener('pointerdown', (e) => {
+  if (musicStarted) return;
+  if (e.target.closest('#musicToggle')) return;
+  if (prefersReducedMotion) return; // only start via their explicit toggle tap
+  startMusic();
+}, { once: true });
 
 /* ============================================================
    Scroll-driven sky, mountain fill, altimeter (climb section)

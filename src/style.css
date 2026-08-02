@@ -846,6 +846,60 @@ h2.camp-title {
   will-change: transform, opacity;
 }
 
+/* floating music toggle — glassy, top-right, above every screen */
+.music-toggle {
+  position: fixed;
+  top: max(14px, var(--safe-top));
+  right: max(14px, var(--safe-right));
+  z-index: 100;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 245, 239, 0.28);
+  background: rgba(22, 27, 51, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--snow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.music-toggle:hover {
+  transform: translateY(-2px) scale(1.04);
+  color: var(--gold);
+  border-color: rgba(242, 184, 75, 0.7);
+  background: rgba(22, 27, 51, 0.7);
+}
+.music-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.music-toggle:active {
+  transform: scale(0.94);
+}
+.music-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+.music-toggle .music-off {
+  display: none;
+}
+.music-toggle.muted {
+  color: var(--mist-dim);
+}
+.music-toggle.muted .music-on {
+  display: none;
+}
+.music-toggle.muted .music-off {
+  display: block;
+}
+
 /* ============================================================
    Responsiveness: Comprehensive breakpoints
    ============================================================ */
