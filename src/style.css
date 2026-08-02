@@ -291,9 +291,10 @@ html.lock-scroll body {
   }
 }
 
-/* when the whole title is written, a soft gold glint sweeps across it */
+/* when the whole title is written, a soft gold glint sweeps across it —
+   delayed slightly so the final letter's wet ink settles to snow first */
 .typewriter.done {
-  animation: title-glint 1.3s ease 0.2s;
+  animation: title-glint 1.3s ease 0.6s;
 }
 @keyframes title-glint {
   0%, 100% { text-shadow: 0 0 0 rgba(242, 184, 75, 0); }
