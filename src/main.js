@@ -79,11 +79,14 @@ const app = document.getElementById('app');
 app.innerHTML = `
   <section class="screen active" id="screenWelcome">
     <div class="night-bg" id="starsWelcome"></div>
-    <div class="screen-content">
+    <div class="screen-content" id="welcomeContent">
       <div class="eyebrow">${CONTENT.welcome.eyebrow}</div>
-      <h1 class="screen-title">${CONTENT.welcome.title}</h1>
-      <p class="screen-sub">${CONTENT.welcome.sub}</p>
-      <button class="primary-btn" id="toGiftBtn">${CONTENT.welcome.cta} &rarr;</button>
+      <h1 class="screen-title">
+        <span class="typewriter" id="welcomeType" aria-label="${CONTENT.welcome.title}"></span>
+        <span class="writing-hand" id="welcomeHand" aria-hidden="true">✍️</span>
+      </h1>
+      <p class="screen-sub hidden" id="welcomeSub">${CONTENT.welcome.sub}</p>
+      <button class="primary-btn hidden" id="toGiftBtn">${CONTENT.welcome.cta} &rarr;</button>
     </div>
   </section>
 
@@ -252,6 +255,56 @@ document.getElementById('toClimbBtn').addEventListener('click', () => {
     updateScroll();
   }, 500);
 });
+
+/* ============================================================
+   Welcome typewriter — writes the title letter by letter,
+   a little writing hand rides along the line, then lifts off
+   ============================================================ */
+const welcomeType = document.getElementById('welcomeType');
+const welcomeHand = document.getElementById('welcomeHand');
+const welcomeSub = document.getElementById('welcomeSub');
+const toGiftBtn = document.getElementById('toGiftBtn');
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function typeWelcomeTitle() {
+  const text = CONTENT.welcome.title;
+
+  // Reduced motion: show the full title instantly, no hand animation
+  if (prefersReducedMotion) {
+    welcomeType.textContent = text;
+    welcomeHand.style.opacity = '0';
+    welcomeSub.classList.remove('hidden');
+    toGiftBtn.classList.remove('hidden');
+    return;
+  }
+
+  welcomeHand.classList.add('writing');
+  let i = 0;
+
+  const step = () => {
+    i += 1;
+    welcomeType.textContent = text.slice(0, i);
+
+    if (i < text.length) {
+      // variable speed for an organic, hand-written feel
+      const delay = 45 + Math.random() * 45;
+      setTimeout(step, delay);
+    } else {
+      // done writing — the pen lifts off and the rest fades in
+      welcomeHand.classList.remove('writing');
+      welcomeHand.classList.add('done');
+      welcomeSub.classList.remove('hidden');
+      welcomeSub.classList.add('reveal');
+      toGiftBtn.classList.remove('hidden');
+      toGiftBtn.classList.add('reveal');
+    }
+  };
+
+  setTimeout(step, 450); // brief pause before the pen starts
+}
+
+typeWelcomeTitle();
 
 /* ============================================================
    Mystery gift selection — pick one, it's locked in
