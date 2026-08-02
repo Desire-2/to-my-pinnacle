@@ -110,7 +110,7 @@ body {
   border-radius: 50%;
   background: var(--gold);
   box-shadow: 0 0 12px var(--gold);
-  transition: bottom 0.05s linear;
+  transition: bottom 0.05s linear, background 0.15s linear, box-shadow 0.15s linear;
 }
 .altimeter-label {
   position: absolute;
@@ -122,7 +122,7 @@ body {
   letter-spacing: 0.03em;
   color: var(--mist);
   white-space: nowrap;
-  transition: bottom 0.05s linear;
+  transition: bottom 0.05s linear, color 0.15s linear;
 }
 
 /* Compact altimeter for tablets */
@@ -539,15 +539,24 @@ h2.camp-title {
   margin-top: var(--space-lg);
 }
 
-/* summit */
+/* summit — the sky turns gold up here, so the text flips to dark ink */
 .summit {
   align-items: center;
   text-align: center;
 }
+.summit .camp-marker {
+  color: var(--night);
+}
+.summit .camp-title {
+  color: var(--night);
+}
+.summit .camp-body {
+  color: rgba(22, 27, 51, 0.78);
+}
 .flag-btn {
   margin-top: var(--space-md);
-  background: none;
-  border: 1.5px solid var(--gold);
+  background: var(--night);
+  border: 1.5px solid var(--night);
   color: var(--gold);
   font-family: var(--font-mono);
   font-size: clamp(13px, 15px, 16px);
@@ -559,13 +568,16 @@ h2.camp-title {
   min-height: 48px;
   touch-action: manipulation;
   transition: all 0.25s ease;
+  box-shadow: 0 8px 24px rgba(22, 27, 51, 0.35);
 }
 .flag-btn:hover {
   background: var(--gold);
   color: var(--night);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(22, 27, 51, 0.4);
 }
 .flag-btn:focus-visible {
-  outline: 2px solid var(--snow);
+  outline: 2px solid var(--night);
   outline-offset: 3px;
 }
 .flag-btn:active { transform: scale(0.97); }
@@ -575,7 +587,14 @@ h2.camp-title {
   opacity: 0;
   transform: translateY(16px);
   transition: opacity 0.9s ease, transform 0.9s ease;
-  max-width: min(56ch, 90vw);
+  max-width: min(60ch, 92vw);
+  background: rgba(22, 27, 51, 0.72); /* slightly more opaque if backdrop-filter is unsupported */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(247, 245, 239, 0.22);
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 56px);
+  box-shadow: 0 20px 60px rgba(22, 27, 51, 0.35);
 }
 .summit-reveal.shown {
   opacity: 1;
@@ -590,14 +609,14 @@ h2.camp-title {
 .summit-reveal p {
   font-size: clamp(1.1rem, 1.3rem, 1.45rem);
   line-height: 1.75;
-  color: var(--mist);
+  color: var(--snow);
 }
 .summit-date {
   margin-top: var(--space-lg);
   font-family: var(--font-mono);
   font-size: clamp(12px, 14px, 15px);
   letter-spacing: 0.1em;
-  color: var(--mist-dim);
+  color: rgba(247, 245, 239, 0.75);
 }
 
 .heart {

@@ -373,6 +373,13 @@ function updateScroll() {
   altLabel.style.bottom = `${t * railPx}px`;
   altLabel.textContent = altLabelAt(t);
 
+  // Flip the altimeter to dark ink once the sky turns bright (gold summit)
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const brightSky = luminance > 140;
+  altDot.style.background = brightSky ? 'var(--night)' : '';
+  altDot.style.boxShadow = brightSky ? '0 0 12px rgba(22, 27, 51, 0.45)' : '';
+  altLabel.style.color = brightSky ? 'var(--night)' : '';
+
   ticking = false;
 }
 
